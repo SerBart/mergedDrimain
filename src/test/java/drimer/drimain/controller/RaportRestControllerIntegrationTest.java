@@ -1,5 +1,8 @@
 package drimer.drimain.controller;
 
+import drimer.drimain.model.Raport;
+import drimer.drimain.model.enums.RaportStatus;
+import drimer.drimain.repository.RaportRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -22,6 +25,9 @@ class RaportRestControllerIntegrationTest {
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    RaportRepository raportRepository;
 
     @Test
     @WithMockUser(username = "admin", roles = {"ADMIN"})
@@ -69,5 +75,27 @@ class RaportRestControllerIntegrationTest {
                         .param("sort", "__invalidField:asc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray());
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void listRaportow_hidesPhotosPayloadEvenWhenStored() throws Exception {
+        String marker = "oom-regression-" + System.nanoTime();
+        Raport raport = new Raport();
+        raport.setTypNaprawy("Test OOM");
+        raport.setOpis(marker);
+        raport.setStatus(RaportStatus.NOWY);
+        raport.setDataNaprawy(java.time.LocalDate.now());
+        raport.getZdjecia().add("inline:test-photo.jpg:image/jpeg;base64,ZmFrZS1pbWFnZS1ieXRlcw==");
+        Raport saved = raportRepository.save(raport);
+
+        mockMvc.perform(get("/api/raporty")
+                        .param("q", marker)
+                        .param("size", "5")
+                        .param("sort", "id:desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(saved.getId().intValue()))
+                .andExpect(jsonPath("$.content[0].zdjecia").isArray())
+                .andExpect(jsonPath("$.content[0].zdjecia").isEmpty());
     }
 }

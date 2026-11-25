@@ -23,7 +23,7 @@ public interface RaportRepository extends JpaRepository<Raport, Long>, JpaSpecif
     @EntityGraph(attributePaths = {"maszyna", "maszyna.dzial", "maszyna.sekcja", "osoba", "partUsages", "partUsages.part", "zdjecia"})
     Optional<Raport> findById(Long id);
 
-    @EntityGraph(attributePaths = {"maszyna", "maszyna.dzial", "maszyna.sekcja", "osoba", "partUsages", "partUsages.part", "zdjecia"})
+    @EntityGraph(attributePaths = {"maszyna", "maszyna.dzial", "maszyna.sekcja", "osoba", "partUsages", "partUsages.part"})
     @Query("SELECT DISTINCT r FROM Raport r WHERE r.id IN :ids")
     List<Raport> findAllWithCollectionsByIdIn(@Param("ids") List<Long> ids);
 

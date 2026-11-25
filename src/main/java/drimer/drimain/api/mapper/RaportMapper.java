@@ -29,6 +29,14 @@ public class RaportMapper {
     private final PartRepository partRepository;
 
     public RaportDTO toDto(Raport r) {
+        return toDtoInternal(r, true);
+    }
+
+    public RaportDTO toDtoListItem(Raport r) {
+        return toDtoInternal(r, false);
+    }
+
+    private RaportDTO toDtoInternal(Raport r, boolean includePhotos) {
         if (r == null) return null;
         RaportDTO dto = new RaportDTO();
         try {
@@ -116,30 +124,35 @@ public class RaportMapper {
             dto.setPartUsages(Collections.emptyList());
         }
 
-        try {
-            if (r.getZdjecia() == null) {
-                dto.setZdjecia(Collections.emptyList());
-            } else {
-                var normalized = r.getZdjecia().stream()
-                        .map(path -> {
-                            if (path == null) return null;
-                            String value = path.trim();
-                            if (value.startsWith("inline:")) {
-                                int first = value.indexOf(':');
-                                int second = value.indexOf(':', first + 1);
-                                if (second > first + 1) {
-                                    return value.substring(first + 1, second);
-                                }
-                            }
-                            return value;
-                        })
-                        .filter(v -> v != null && !v.isBlank())
-                        .collect(Collectors.toList());
-                dto.setZdjecia(normalized);
-            }
-        } catch (Exception e) {
-            log.warn("Failed to map raport.zdjecia", e);
+        if (!includePhotos) {
+            // List endpoint keeps payload light; photos are fetched in detail endpoint.
             dto.setZdjecia(Collections.emptyList());
+        } else {
+            try {
+                if (r.getZdjecia() == null) {
+                    dto.setZdjecia(Collections.emptyList());
+                } else {
+                    var normalized = r.getZdjecia().stream()
+                            .map(path -> {
+                                if (path == null) return null;
+                                String value = path.trim();
+                                if (value.startsWith("inline:")) {
+                                    int first = value.indexOf(':');
+                                    int second = value.indexOf(':', first + 1);
+                                    if (second > first + 1) {
+                                        return value.substring(first + 1, second);
+                                    }
+                                }
+                                return value;
+                            })
+                            .filter(v -> v != null && !v.isBlank())
+                            .collect(Collectors.toList());
+                    dto.setZdjecia(normalized);
+                }
+            } catch (Exception e) {
+                log.warn("Failed to map raport.zdjecia", e);
+                dto.setZdjecia(Collections.emptyList());
+            }
         }
 
         return dto;

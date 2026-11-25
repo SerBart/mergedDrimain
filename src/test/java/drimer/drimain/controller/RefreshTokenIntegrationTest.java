@@ -136,7 +136,8 @@ class RefreshTokenIntegrationTest {
                         .content(objectMapper.writeValueAsString(refreshRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").exists())
-                .andExpect(jsonPath("$.refreshToken").value(refreshToken)); // Same refresh token returned
+                .andExpect(jsonPath("$.accessToken").exists())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist());
     }
 
     @Test

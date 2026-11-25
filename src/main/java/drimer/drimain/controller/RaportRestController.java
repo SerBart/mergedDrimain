@@ -177,7 +177,7 @@ public class RaportRestController {
         List<RaportDTO> content = orderedIds.stream()
                 .map(byId::get)
                 .filter(java.util.Objects::nonNull)
-                .map(raportMapper::toDto)
+                .map(raportMapper::toDtoListItem)
                 .toList();
 
         return new PageImpl<>(content, pageable, pageData.getTotalElements());
