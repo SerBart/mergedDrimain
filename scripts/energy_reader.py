@@ -187,6 +187,9 @@ def _profiles_for_machine(machine_id: int) -> List[dict]:
 def _profiles_for_target(machine_id: int, slave_id: int) -> List[dict]:
     if str(slave_id) in {value.strip() for value in NR32_SLAVE_IDS_RAW.replace(";", ",").split(",")}:
         return METER_PROFILE_CANDIDATES[181]
+    # Machine 206 uses the same physical meter and settings previously used by 160.
+    if machine_id == 206 and slave_id == 1:
+        return METER_PROFILE_CANDIDATES[160]
     return _profiles_for_machine(machine_id)
 
 

@@ -26,6 +26,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -56,6 +57,9 @@ public class EnergyService {
 
     @Value("${app.energy.zone-id:Europe/Warsaw}")
     private String energyZoneId;
+
+    @Value("${app.energy.hidden-machine-ids:}")
+    private String hiddenMachineIds;
 
     @Transactional
     public EnergyReading ingest(EnergyReadingIngestRequest req) {
@@ -151,6 +155,14 @@ public class EnergyService {
             }
         }
 
+        // Hide retired entries from catalogs, not from historical calculations.
+        if (normalizedScope != EnergyScopeType.MASZYNA && hiddenMachineIds != null && !hiddenMachineIds.isBlank()) {
+            var hiddenIds = Arrays.stream(hiddenMachineIds.split(","))
+                    .map(String::trim)
+                    .filter(id -> !id.isEmpty())
+                    .collect(java.util.stream.Collectors.toSet());
+            machines.removeIf(machine -> hiddenIds.contains(String.valueOf(machine.getMaszynaId())));
+        }
         machines.sort(Comparator.comparing(EnergyMachineSummaryDTO::getMaszynaNazwa, String.CASE_INSENSITIVE_ORDER));
 
         EnergyOverviewDTO overview = new EnergyOverviewDTO();

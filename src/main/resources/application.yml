@@ -31,6 +31,8 @@ app:
   energy:
     ingest-key: ${ENERGY_INGEST_KEY:}
     zone-id: ${APP_ENERGY_ZONE_ID:Europe/Warsaw}
+    # Ukryte w zbiorczych listach energii; pomiary i historia pozostają w bazie.
+    hidden-machine-ids: ${APP_ENERGY_HIDDEN_MACHINE_IDS:160}
   
   # CORS configuration
   cors:
