@@ -135,7 +135,7 @@ class _RaportyListScreenState extends ConsumerState<RaportyListScreen> {
           cmp = (a.osoba?.imieNazwisko ?? '').compareTo(b.osoba?.imieNazwisko ?? '');
           break;
         case 5:
-          cmp = a.zdjecia.length.compareTo(b.zdjecia.length);
+          cmp = a.attachmentsCount.compareTo(b.attachmentsCount);
           break;
         default:
           cmp = a.opis.compareTo(b.opis);
@@ -236,7 +236,7 @@ class _RaportyListScreenState extends ConsumerState<RaportyListScreen> {
   }
 
   Future<Raport> _ensureRaportWithPhotos(Raport raport) async {
-    if (raport.zdjecia.isNotEmpty) return raport;
+    if (raport.zdjecia.isNotEmpty || raport.attachmentsCount == 0) return raport;
     final full = await _fetchRaportById(raport.id);
     return full ?? raport;
   }
@@ -611,7 +611,7 @@ class _RaportyListScreenState extends ConsumerState<RaportyListScreen> {
                                             ),
                                           ),
                                           DataCell(Text(r.osoba?.imieNazwisko ?? '-')),
-                                          DataCell(Text('${r.zdjecia.length}')),
+                                          DataCell(Text('${r.attachmentsCount}')),
                                           DataCell(
                                             SizedBox(
                                               width: 280,
@@ -627,10 +627,10 @@ class _RaportyListScreenState extends ConsumerState<RaportyListScreen> {
                                               mainAxisSize: MainAxisSize.min,
                                               children: [
                                                 IconButton(
-                                                  tooltip: 'Załączniki (${r.zdjecia.length})',
+                                                  tooltip: 'Załączniki (${r.attachmentsCount})',
                                                   icon: Icon(
                                                     Icons.attach_file,
-                                                    color: r.zdjecia.isNotEmpty ? Colors.teal : Colors.orange,
+                                                    color: r.attachmentsCount > 0 ? Colors.teal : Colors.orange,
                                                   ),
                                                   onPressed: () => _showAttachments(r),
                                                 ),

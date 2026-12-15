@@ -27,6 +27,9 @@ public interface RaportRepository extends JpaRepository<Raport, Long>, JpaSpecif
     @Query("SELECT DISTINCT r FROM Raport r WHERE r.id IN :ids")
     List<Raport> findAllWithCollectionsByIdIn(@Param("ids") List<Long> ids);
 
+    @Query("SELECT r.id, COUNT(z) FROM Raport r LEFT JOIN r.zdjecia z WHERE r.id IN :ids GROUP BY r.id")
+    List<Object[]> countZdjeciaByRaportIds(@Param("ids") List<Long> ids);
+
     Optional<Raport> findByZgloszenieId(Long zgloszenieId);
 
     // Liczba raportow powiazanych z maszyna

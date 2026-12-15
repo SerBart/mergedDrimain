@@ -95,6 +95,7 @@ class RaportRestControllerIntegrationTest {
                         .param("sort", "id:desc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(saved.getId().intValue()))
+                .andExpect(jsonPath("$.content[0].attachmentsCount").value(1))
                 .andExpect(jsonPath("$.content[0].zdjecia").isArray())
                 .andExpect(jsonPath("$.content[0].zdjecia").isEmpty());
     }

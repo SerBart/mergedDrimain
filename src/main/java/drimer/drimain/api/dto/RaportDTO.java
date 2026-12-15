@@ -17,5 +17,6 @@ public class RaportDTO {
     private String czasDo;
     private SimpleOsobaDTO osoba;
     private List<PartUsageDTO> partUsages;
+    private Integer attachmentsCount;
     private List<String> zdjecia;
 }

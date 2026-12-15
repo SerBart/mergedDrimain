@@ -174,10 +174,21 @@ public class RaportRestController {
         Map<Long, Raport> byId = hydrated.stream()
                 .collect(Collectors.toMap(Raport::getId, Function.identity(), (left, right) -> left));
 
+        Map<Long, Integer> attachmentsCountById = raportRepository.countZdjeciaByRaportIds(orderedIds).stream()
+                .filter(row -> row != null && row.length >= 2 && row[0] != null)
+                .collect(Collectors.toMap(
+                        row -> ((Number) row[0]).longValue(),
+                        row -> row[1] == null ? 0 : ((Number) row[1]).intValue(),
+                        (left, right) -> left
+                ));
+
         List<RaportDTO> content = orderedIds.stream()
                 .map(byId::get)
                 .filter(java.util.Objects::nonNull)
-                .map(raportMapper::toDtoListItem)
+                .map(raport -> raportMapper.toDtoListItem(
+                        raport,
+                        attachmentsCountById.getOrDefault(raport.getId(), 0)
+                ))
                 .toList();
 
         return new PageImpl<>(content, pageable, pageData.getTotalElements());

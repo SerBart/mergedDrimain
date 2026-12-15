@@ -201,6 +201,8 @@ class RaportyApiRepository {
           .toList();
     }
 
+    final attachmentsCount = (j['attachmentsCount'] as num?)?.toInt() ?? zdjecia.length;
+
     return Raport(
       id: id,
       maszyna: maszyna,
@@ -212,6 +214,7 @@ class RaportyApiRepository {
       czasOd: czasOd,
       czasDo: czasDo,
       partUsages: partUsages,
+      attachmentsCount: attachmentsCount,
       zdjecia: zdjecia,
     );
   }

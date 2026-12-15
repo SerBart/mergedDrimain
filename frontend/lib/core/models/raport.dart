@@ -13,6 +13,7 @@ class Raport {
   final DateTime czasOd;
   final DateTime czasDo;
   final List<PartUsage> partUsages;
+  final int attachmentsCount;
   final List<String> zdjecia; // listy URL-ów do zdjęć
 
   Raport({
@@ -26,6 +27,7 @@ class Raport {
     required this.czasOd,
     required this.czasDo,
     this.partUsages = const [],
+    this.attachmentsCount = 0,
     this.zdjecia = const [],
   });
 
@@ -40,6 +42,7 @@ class Raport {
     DateTime? czasOd,
     DateTime? czasDo,
     List<PartUsage>? partUsages,
+    int? attachmentsCount,
     List<String>? zdjecia,
   }) {
     return Raport(
@@ -53,6 +56,7 @@ class Raport {
       czasOd: czasOd ?? this.czasOd,
       czasDo: czasDo ?? this.czasDo,
       partUsages: partUsages ?? this.partUsages,
+      attachmentsCount: attachmentsCount ?? this.attachmentsCount,
       zdjecia: zdjecia ?? this.zdjecia,
     );
   }

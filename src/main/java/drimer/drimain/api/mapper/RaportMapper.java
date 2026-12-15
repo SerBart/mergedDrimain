@@ -29,14 +29,14 @@ public class RaportMapper {
     private final PartRepository partRepository;
 
     public RaportDTO toDto(Raport r) {
-        return toDtoInternal(r, true);
+        return toDtoInternal(r, true, null);
     }
 
-    public RaportDTO toDtoListItem(Raport r) {
-        return toDtoInternal(r, false);
+    public RaportDTO toDtoListItem(Raport r, Integer attachmentsCount) {
+        return toDtoInternal(r, false, attachmentsCount);
     }
 
-    private RaportDTO toDtoInternal(Raport r, boolean includePhotos) {
+    private RaportDTO toDtoInternal(Raport r, boolean includePhotos, Integer attachmentsCountOverride) {
         if (r == null) return null;
         RaportDTO dto = new RaportDTO();
         try {
@@ -122,6 +122,16 @@ public class RaportMapper {
         } catch (Exception e) {
             log.warn("Failed to map raport.partUsages", e);
             dto.setPartUsages(Collections.emptyList());
+        }
+
+        try {
+            int count = attachmentsCountOverride != null
+                    ? Math.max(attachmentsCountOverride, 0)
+                    : (r.getZdjecia() != null ? r.getZdjecia().size() : 0);
+            dto.setAttachmentsCount(count);
+        } catch (Exception e) {
+            log.warn("Failed to map raport.attachmentsCount", e);
+            dto.setAttachmentsCount(0);
         }
 
         if (!includePhotos) {
