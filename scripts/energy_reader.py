@@ -40,6 +40,8 @@ DRIMAIN_API_KEY = os.getenv("ENERGY_INGEST_KEY", "")
 MASZYNA_ID = int(os.getenv("MASZYNA_ID", "160"))
 METER_SLAVE_ID = int(os.getenv("METER_SLAVE_ID", "1"))
 METER_TARGETS_RAW = os.getenv("METER_TARGETS", "").strip()
+# Additional NR32 meters reuse the configured register map of machine 181.
+NR32_SLAVE_IDS_RAW = os.getenv("NR32_SLAVE_IDS", "").strip()
 
 MODBUS_MODE = os.getenv("MODBUS_MODE", "rtu").strip().lower()
 METER_IP = os.getenv("METER_IP", "192.168.1.50")
@@ -182,6 +184,12 @@ def _profiles_for_machine(machine_id: int) -> List[dict]:
     return [DEFAULT_PROFILE]
 
 
+def _profiles_for_target(machine_id: int, slave_id: int) -> List[dict]:
+    if str(slave_id) in {value.strip() for value in NR32_SLAVE_IDS_RAW.replace(";", ",").split(",")}:
+        return METER_PROFILE_CANDIDATES[181]
+    return _profiles_for_machine(machine_id)
+
+
 # -------------------- main reader --------------------
 class EnergyMeterReader:
     def __init__(self):
@@ -276,7 +284,7 @@ class EnergyMeterReader:
             logger.warning("⚠ Modbus niedostępny - zwracam dane testowe")
             return self._dummy_data()
 
-        for profile in _profiles_for_machine(machine_id):
+        for profile in _profiles_for_target(machine_id, slave_id):
             logger.info(f"[DEBUG] machineId={machine_id} profil={profile['name']} | V_idx={profile['reg_voltage_idx']} I_idx={profile['reg_current_idx']} P_idx={profile['reg_power_idx']} E_idx={profile['reg_energy_total_idx']} P_div={profile['power_divider']}")
             try:
                 # Czytaj każdy parametr osobno (2 rejestry)
